@@ -1,0 +1,526 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=6.5in,textheight=9.1in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,xurl}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={The Exact Configuration-LP Integrality Gap of Two for (1, epsilon)- and Single-Band Restricted Max-Min Fair Allocation},
+  pdfauthor={Jing Qian}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\CLP}{\mathrm{CLP}}
+\newcommand{\im}{\operatorname{im}}
+
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.3em}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\textfraction}{.12}
+\setlength{\bibsep}{1.5pt plus 0.5pt}
+\raggedbottom
+
+\title{\Large\bfseries The Exact Configuration-LP Integrality Gap of Two\\
+for $(1,\varepsilon)$- and Single-Band Restricted\\
+Max-Min Fair Allocation}
+\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. 2020 Mathematics Subject Classification: Primary 90C27, 68W25; Secondary 05C70, 55U10. Companion pure-kernel Lean~4.36.0 formalization (\texttt{lean4/}, $19$ files, $2{,}668$ lines, zero \texttt{sorry}) and standalone zero-float verifier (\texttt{verify\_examples.py}) are available at \url{https://github.com/Civitasmass/santa-claus-gap-2}.}\\
+\normalsize Independent Researcher}
+\date{January 1, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact integrality gap of the Bansal--Sviridenko configuration linear program ($\CLP$) for the $(1,\varepsilon)$-restricted and single-band restricted max-min fair allocation (Santa Claus) problems. Whenever $\CLP(T)$ is feasible ($T > 0$) and every thin item (value strictly below $T/2$) lies in a single reciprocal band $[T/(2r),\, T/(2(r-1)))$ for some integer $r \ge 2$---with arbitrary fat item values and arbitrary player--item incidences---there exists an integral allocation of minimum value at least $T/2$. As immediate consequences: (1) every two-value, hence every $(1,\varepsilon)$-restricted, instance has configuration-LP integrality gap at most $2$ (matching the lower bound $2$ and improving Chan--Tang--Wu's $3$ and Haxell--Szab\'{o}'s $< 3$ / $\lim_{\varepsilon\to 0} < 2.479$); (2) answering an explicit question of Haxell and Szab\'{o} (SODA 2023 / \emph{Combinatorica} 2025), every $(1,1/3)$-restricted instance with feasible $\CLP(1)$ satisfies $\OPT \ge 2/3$, with sharp gap $3/2$; and (3) bounded thin spread $\kappa \in [1, 2)$ yields $\mathrm{Gap} \le 1 + \kappa < 3$, while two adjacent bands $[1/(r+1), 1/(r-1))$ ($r \ge 3$) yield $\mathrm{Gap} \le 2 + 1/(r-1)$.
+
+The proof is completely computer-free and occupies roughly three pages. Its key conceptual shift replaces the independence complex of minimal bundles (where the Aharoni--Haxell criterion fails below $2.691$) by the \emph{slot-matching complex} $K$ of whole LP configurations, coupling monotone bipartite-matching prefix indicators with a weighted full-simplex Hodge identity and a colorful-face lifting lemma. We further prove sharpness in every band, extend the exact factor $2$ to disjoint multi-band cores, at most two players missed by a maximum fat matching, disjoint thin pools, and half-integral or two-configuration LP solutions (with a Fano $14 > 12$ barrier), and establish a sharp $7/9$ local obstruction on $(2,1,1,1)$ showing why uniform-quota cochains alone do not settle unrestricted mixed thin values.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction and main results}\label{sec:intro}
+% ============================================================================
+
+In the \emph{restricted max-min fair allocation problem} (the \emph{Santa Claus problem}), we are given a finite nonempty set of players $\cP$, a finite set of indivisible items $\cI$, a nonnegative value $a_i \ge 0$ for each item $i \in \cI$, and a desired subset $R_p \subseteq \cI$ for each player $p \in \cP$. An integral allocation assigns pairwise disjoint subsets $S_p \subseteq R_p$ ($p \in \cP$), and the optimum is
+\[
+  \OPT := \max_{(S_p)_{p \in \cP}} \min_{p \in \cP} a(S_p),
+  \qquad a(S) := \sum_{i \in S} a_i.
+\]
+(When $\cP = \varnothing$, pointwise allocation statements hold vacuously; we assume $\cP \neq \varnothing$ whenever writing numerical optima $\OPT$ and $T^*$.) Whereas the unrestricted problem has configuration-LP gap $\Omega(\sqrt{|\cP|})$~\cite{BansalSviridenko2006} and best known approximation $|\cP|^\varepsilon$~\cite{ChakrabartyChuzhoyKhanna2009}, Bez\'{a}kov\'{a} and Dani~\cite{BezakovaDani2005} proved that approximating even the restricted problem within a factor strictly smaller than $2$ is $\mathrm{NP}$-hard.
+
+To overcome the unbounded integrality gap of the assignment LP, Bansal and Sviridenko~\cite{BansalSviridenko2006} introduced the \emph{configuration linear program} ($\CLP$). For a threshold $T \ge 0$ and each player $p \in \cP$, let $\cC(T,p) := \{C \subseteq R_p : a(C) \ge T\}$. Feasibility of $\CLP(T)$ asks for nonnegative weights $x_{p,C} \ge 0$ satisfying
+\begin{equation}\label{eq:clp}
+  \sum_{C \in \cC(T,p)} x_{p,C} \ge 1 \quad (\forall p \in \cP),
+  \qquad
+  \sum_{p \in \cP} \sum_{\substack{C \in \cC(T,p)\\ i \in C}} x_{p,C} \le 1 \quad (\forall i \in \cI).
+\end{equation}
+Because $\cC(T,p)$ changes only at the finitely many subset sums of $\{a_i : i \in \cI\}$, feasibility holds at $T = 0$ (via $\varnothing \in \cC(0,p)$) and fails for $T > a(\cI)$, so the supremum $T^*$ of feasible thresholds is attained as a maximum. Since $T^*$ can be approximated within $1 - \varepsilon$ in polynomial time~\cite{BansalSviridenko2006}, any integrality-gap bound $T^* \le R \cdot \OPT$ gives a polynomial-time $(R+\varepsilon)$-estimation algorithm for $\OPT$. When $T = 0$ (or $T^* = 0$), the empty allocation achieves $0 \ge T/R$ automatically; whenever $T > 0$, deleting zero-value items ($a_i = 0$) and coalescing identical reduced configurations by summing their weights preserves LP feasibility, item loads, and integral allocations.
+
+\paragraph{Prior work.}
+For general restricted instances, Bansal and Sviridenko's $O(\log\log|\cP|/\log\log\log|\cP|)$ gap~\cite{BansalSviridenko2006} was improved to $O(1)$ by Feige~\cite{Feige2008} via the Lov\'{a}sz Local Lemma (made constructive in~\cite{HaeuplerSahaSrinivasan2011}) and to $4$ by Asadpour, Feige, and Saberi~\cite{AsadpourFeigeSaberi2012} via Haxell's hypergraph matching theorem~\cite{Haxell1995}. Combinatorial refinements produced quasi-polynomial and polynomial $(4+\varepsilon)$-approximations~\cite{PolacekSvensson2015,AnnamalaiKalaitzisSvensson2017,DaviesRothvossZhang2020,ChengMao2019} and existential gap bounds of $3.833$~\cite{JansenRohwedder2020,ChengMao2018arXiv} and $3.808$~\cite{ChengMao2019}.
+
+Haxell and Szab\'{o}~\cite{HaxellSzabo2025} introduced topological methods---combining the Aharoni--Haxell independent-transversal criterion~\cite{AharoniHaxell2000} with Meshulam's graph dismantling~\cite{Meshulam2003}---to obtain gap $53/15 < 3.534$. Subsequent advances by Boehmer and Huang ($3.4$, November 2026~\cite{BoehmerHuang2026}, using the spectral bound of~\cite{AharoniBergerMeshulam2005}), Correia ($13/4$, December 2026~\cite{Correia2026gap}), and Qian ($3.124346$~\cite{Qian2026gap3124}, followed by the unconditional exact bound $T^* \le 3\,\OPT$~\cite{Qian2027gap3}) closed the general gap at $3$. Yet~\cite{Qian2027gap3} also established a sharp barrier for independence-complex methods: on the full conflict graph $G$ of labelled minimal bundles, the Aharoni--Haxell criterion $\eta(G[Q]) \ge |Q|$ fails on $\CLP(R)$-feasible instances (with $T^* = \OPT = R$) at every threshold below the Sylvester limit $2 + \sum_{j \ge 0} 1/r_j \approx 2.69103$, and arbitrary-history local-receipt analyses stall at $3$.
+
+A central benchmark is the \emph{$(1,\varepsilon)$-restricted} special case, where item values lie in $\{1, \varepsilon\}$ with $0 < \varepsilon \le 1$ (already $\mathrm{NP}$-hard to approximate below $2$ for every $\varepsilon \le 1/2$~\cite{ChanTangWu2018}). Chan, Tang, and Wu~\cite{ChanTangWu2018} proved $\mathrm{Gap} \le 3$ for all $(1,\varepsilon)$ instances (with a lower bound of $2$ for arbitrarily small $\varepsilon$). Haxell and Szab\'{o}~\cite[Theorem~1.2]{HaxellSzabo2025} improved this to $f(\varepsilon/T^*)$, where $f(x) < 3$ unless $x \in \{1/3, 1/6\}$, $f(x) \le 2.75$ away from $\{1/3, 1/6\}$, and $\lim_{x\to 0} f(x) < 2.479$. Pointing to the stubborn threshold $1/3$, they highlighted~\cite[\S1.1 and \S8]{HaxellSzabo2025}:
+\begin{quote}\itshape
+``Specifically, we would like to see a $(1, 1/3)$-restricted problem instance that has optimal CLP-target $T^* = 1$, and no allocation of min-value $2/3$.''
+\end{quote}
+We settle both the $(1,\varepsilon)$/single-band gap completely at the sharp value $2$ and Haxell--Szab\'{o}'s $(1,1/3)$ question negatively.
+
+\paragraph{Main results.}
+Given a feasible threshold $T > 0$ of $\CLP(T)$ and a ratio parameter $R > 0$, rescale item values to $u_i := R a_i / T$, so the integral target is $1$ and the LP threshold is $R$. Call an item \emph{fat} if $u_i \ge 1$ and \emph{thin} if $0 < u_i < 1$. Our primary theorem resolves every single reciprocal thin band at $R = 2$ ($u_i = 2a_i/T$), with arbitrary fat values and arbitrary player--item incidences.
+
+\begin{theorem}[Exact Integrality Gap Two for a Single Thin Band]\label{thm:band}
+Let $(\cP, \cI, (a_i), (R_p))$ be a finite restricted max-min fair allocation instance with nonnegative item values, and suppose $\CLP(T)$ is feasible for some $T > 0$. Write $u_i := 2a_i/T$. Fix an integer $r \ge 2$, and suppose every thin item ($0 < u_i < 1$) satisfies
+\begin{equation}\label{eq:band}
+  \frac{1}{r} \le u_i < \frac{1}{r - 1}.
+\end{equation}
+Then there exists an integral allocation of minimum value at least $T/2$. In particular, when~\eqref{eq:band} holds at $T = T^*$, we have $T^* \le 2\,\OPT$, and the constant $2$ is sharp in every band $r \ge 2$.
+\end{theorem}
+
+The proof actually uses only the weaker configuration-level hypothesis that in a normalized feasible $\CLP(T)$ solution, every positive all-thin configuration contains $2r - 1$ items whose $r$ smallest sum to at least $1$ in the scaling $u_i = 2a_i/T$ (and even tolerates configuration-dependent quotas $1 \le b_v \le r$ with $b_v + r - 1$ items; Remark~\ref{rem:weaker}). No degree, symmetry, component-size, or denominator assumption is needed. Three corollaries follow at once.
+
+\begin{corollary}[Sharp Gap Two for $(1,\varepsilon)$- and Two-Value Instances]\label{cor:two-val}
+Every finite restricted max-min fair allocation instance whose positive item values take at most two distinct values---in particular, every $(1,\varepsilon)$-restricted instance---satisfies $T^* \le 2\,\OPT$, and this bound is sharp for arbitrarily small $\varepsilon > 0$.
+\end{corollary}
+
+\begin{corollary}[Resolution of Haxell--Szab\'{o}'s $(1,1/3)$ Question]\label{cor:thirds}
+Every finite $(1, 1/3)$-restricted instance for which $\CLP(1)$ is feasible admits an integral allocation of minimum value at least $2/3$. In particular, no $(1, 1/3)$-restricted instance has $T^* = 1$ and $\OPT < 2/3$. The resulting ratio $3/2$ is sharp, attained on an $8$-player instance with $T^* = 1$ and $\OPT = 2/3$.
+\end{corollary}
+
+\begin{corollary}[Bounded Thin Spread and Adjacent Bands]\label{cor:spread}
+Let $\CLP(T)$ be feasible ($T > 0$) on a finite restricted instance with arbitrary fat items.
+\begin{enumerate}
+  \item For any $\kappa \in [1, 2)$, if in the scaling $u_i := (1+\kappa)a_i/T$ every pair of thin items ($0 < u_i < 1$) satisfies $u_i / u_j \le \kappa$, then $\OPT \ge T / (1 + \kappa)$ (strictly below $3$).
+  \item For any integer $r \ge 3$, if in the scaling $u_i := (2 + \frac{1}{r-1})a_i/T$ every thin item lies in the union of two adjacent bands $[1/(r+1),\, 1/(r-1))$, then $\OPT \ge T / (2 + \frac{1}{r - 1})$.
+\end{enumerate}
+\end{corollary}
+
+All four results rest on one elementary topological engine on the \emph{slot-matching complex} $K$ of a weighted bipartite row-token system. Given a finite ground set $V$ of rows, a finite token set $\cE$, neighborhoods $A_v \subseteq \cE$, integer quotas $b_v \ge 1$, and positive weights $w_v > 0$, let $K$ consist of all $S \subseteq V$ whose $b(S) := \sum_{v \in S} b_v$ slots can be simultaneously matched to distinct tokens in $\cE$, and set $\lambda_i := \sum_{v : i \in A_v} w_v$.
+
+\begin{theorem}[Matching-Complex Weighted Cochain Bound]\label{thm:cochain}
+Fix any total order on $\cE$ and let $h_i(S) \in \{0, 1\}$ be the maximum-matching prefix indicators of Lemma~\ref{lem:prefix}. If $K$ has a nonbounding augmented real cycle of face size $k \ge 0$, then there exists a probability distribution $\mu$ on the feasible $k$-faces $F \in K$ such that
+\begin{equation}\label{eq:load-bound}
+  \sum_{v \in V} w_v(|A_v| - b_v + 1)
+  \;\le\;
+  \sum_{\substack{F \in K\\ |F| = k}} \mu(F) \sum_{i \in \cE} \lambda_i\, h_i(F).
+\end{equation}
+In particular, if $\lambda_i \le 1$ for every $i \in \cE$ and $b_v \le r$ for every $v \in V$, then
+\begin{equation}\label{eq:quota-bound}
+  \sum_{v \in V} w_v(|A_v| - b_v + 1) \;\le\; \sum_{\substack{F \in K\\ |F| = k}} \mu(F)\, b(F) \;\le\; r k.
+\end{equation}
+Consequently, whenever $\lambda_i \le 1$ for all $i \in \cE$ and every row satisfies $1 \le b_v \le r$ and $|A_v| - b_v + 1 \ge r$ (e.g., $b_v = r$ and $|A_v| \ge 2r - 1$), every cycle of size $k < M := \sum_{v \in V} w_v$ in $K$ bounds in $K$.
+\end{theorem}
+
+\paragraph{Why the matching complex bypasses the $2.691$ barrier.}
+Prior topological bounds~\cite{HaxellSzabo2025,BoehmerHuang2026,Correia2026gap,Qian2026gap3124,Qian2027gap3} operate on the independence complex $I(G)$ whose vertices are fixed \emph{minimal bundles} of value $\ge 1$. Committing players to individual minimal bundles introduces artificial conflicts even when the union of their whole LP configurations can be cleanly repartitioned into disjoint bundles; this rigidity causes $\eta(G[Q]) < |Q|$ below $2.691$~\cite{Qian2027gap3} and forces multi-phase edge-explosion analyses. Working directly on the \emph{slot-matching complex} $K$ of \emph{whole LP configurations} allows all thin items assigned to a face $F \in K$ to be rematched jointly across its slots. Instead of dismantling a conflict graph by explosions, we combine a weighted Hodge identity on the full simplex $\Delta(V)$ with one orthogonal projection per token $i \in \cE$, powered by the monotonicity and mandatory-token properties of bipartite prefix increments (Lemma~\ref{lem:prefix}).
+
+\paragraph{Organization.}
+Section~\ref{sec:matching} defines $K$ and proves the Hall defect identity (Lemma~\ref{lem:hall}) and monotone prefix increments (Lemma~\ref{lem:prefix}). Section~\ref{sec:cochain} establishes the Hodge identity, proves Theorem~\ref{thm:cochain} and the colorful-face lifting lemma (Lemma~\ref{lem:colorful}), and deduces Theorem~\ref{thm:band} and Corollaries~\ref{cor:two-val}--\ref{cor:spread} (plus the no-fat sorted-slot proof). Section~\ref{sec:extensions} proves sharpness in every band (including the $r \ge 3$ endpoint for $2r - 2$), extends exact factor $2$ to disjoint multi-band cores (Proposition~\ref{prop:multiband}), two un-fatted players and disjoint pools (Proposition~\ref{prop:two-missed-pools}), and half-integral/two-configuration solutions with the Fano $14 > 12$ remark (Proposition~\ref{prop:selector}), and establishes the sharp $7/9$ local obstruction on $(2,1,1,1)$ (Proposition~\ref{prop:obstruction}). Section~\ref{sec:formal} summarizes the Lean~4 formalization, exact verifier, open problems, and provenance.
+
+% ============================================================================
+\section{The matching complex and monotone prefix increments}\label{sec:matching}
+% ============================================================================
+
+Let $V$ be a finite \emph{ground set} of rows and $\cE$ a finite set of tokens of capacity $1$. Each row $v \in V$ has a neighborhood $A_v \subseteq \cE$ and an integer quota $b_v \ge 1$; distinct rows may have identical neighborhoods. For $S \subseteq V$, create $b_v$ identical \emph{slots} $(v, 1), \dots, (v, b_v)$ for each $v \in S$, each adjacent to all tokens in $A_v$, and write $b(S) := \sum_{v \in S} b_v$ and $N(S) := \bigcup_{v \in S} A_v$. For any token subset $J \subseteq \cE$, let $m_J(S)$ be the maximum cardinality of a matching between the $b(S)$ slots of $S$ and tokens in $J$, and set $m(S) := m_{\cE}(S)$. The \emph{slot-matching complex} is
+\[
+  K := \{S \subseteq V : m(S) = b(S)\}.
+\]
+Because $m(\varnothing) = 0 = b(\varnothing)$ and deleting rows preserves matchability, $K$ is a finite abstract simplicial complex on ground set $V$ containing $\varnothing$. Note that ground-set rows $v \in V$ are distinct from feasible singletons (vertices) of $K$: whenever $b_v > |A_v|$, we have $\{v\} \notin K$.
+
+\begin{lemma}[Bipartite Hall defect identity]\label{lem:hall}
+For every row subset $S \subseteq V$ and every token subset $J \subseteq \cE$,
+\begin{equation}\label{eq:hall-defect}
+  m_J(S) = b(S) + \min_{U \subseteq S} g_J(U),
+  \qquad\text{where } g_J(U) := |N(U) \cap J| - b(U).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $U \subseteq S$, a matching on $S$ within $J$ matches at most $b(S) - b(U)$ slots outside $U$ and at most $|N(U) \cap J|$ slots inside $U$, giving $m_J(S) \le b(S) + g_J(U)$. For equality, fix a maximum slot matching $\mu$ on $S$ within $J$. Let $X_{\mathrm{slots}}$ be the set of slots of $S$ reachable from the unmatched slots of $\mu$ by alternating paths (unmatched edges from slots to tokens in $J$, matched edges from tokens back to slots), and let $Y_{\mathrm{tok}} \subseteq J$ be the set of reached tokens. No token in $Y_{\mathrm{tok}}$ is free in $\mu$ (else an augmenting path enlarges $\mu$). Thus $\mu$ matches $Y_{\mathrm{tok}}$ bijectively to the matched slots of $X_{\mathrm{slots}}$, so $|X_{\mathrm{slots}}| - |Y_{\mathrm{tok}}| = b(S) - m_J(S)$. Every neighbor in $J$ of a slot in $X_{\mathrm{slots}}$ lies in $Y_{\mathrm{tok}}$. Putting $U := \{v \in S : \text{some slot of } v \text{ lies in } X_{\mathrm{slots}}\}$, all slots of a row share the same neighborhood, so $N(U) \cap J \subseteq Y_{\mathrm{tok}}$ and $b(U) \ge |X_{\mathrm{slots}}|$. Hence $g_J(U) \le |Y_{\mathrm{tok}}| - |X_{\mathrm{slots}}| = m_J(S) - b(S)$, proving~\eqref{eq:hall-defect}. (When $\mu$ saturates all slots, $X_{\mathrm{slots}} = Y_{\mathrm{tok}} = U = \varnothing$.)
+\end{proof}
+
+\begin{lemma}[Monotone prefix increments]\label{lem:prefix}
+Fix any total order on the finite token set $\cE$. For each $i \in \cE$, let $J_i := \{j \in \cE : j < i\}$ be its strict prefix and define $h_i(S) := m_{J_i \cup \{i\}}(S) - m_{J_i}(S)$ for $S \subseteq V$. Then:
+\begin{enumerate}
+  \item \emph{(Binary and telescoping.)} $h_i(S) \in \{0, 1\}$ and $\sum_{i \in \cE} h_i(S) = m(S)$ for every $S \subseteq V$.
+  \item \emph{(Monotonicity in rows.)} If $S \subseteq D \subseteq V$, then $h_i(S) \le h_i(D)$ for every $i \in \cE$.
+  \item \emph{(Greedy matching realization.)} For every $S \subseteq V$, the set $\{i \in \cE : h_i(S) = 1\}$ is the exact set of tokens matched by some maximum slot matching on $S$.
+  \item \emph{(Mandatory tokens on pivotal deletions.)} If $D \notin K$ and $D \setminus \{v\} \in K$ for some $v \in D$, then $h_i(D) = 1$ for every $i \in A_v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Adding one token increases maximum matching size by $0$ or $1$, and summing over $i \in \cE$ telescopes to $m_{\cE}(S) - m_\varnothing(S) = m(S)$.
+
+(2) Fix $J = J_i$. For each $j \in J$, checking whether $U$ and $W$ hit $j$ gives $\mathbf{1}_{j \in N(U \cup W)} + \mathbf{1}_{j \in N(U \cap W)} \le \mathbf{1}_{j \in N(U)} + \mathbf{1}_{j \in N(W)}$; summing over $j \in J$ and subtracting the additive function $b$ shows that $g_J$ is submodular:
+\begin{equation}\label{eq:submod}
+  g_J(U \cap W) + g_J(U \cup W) \le g_J(U) + g_J(W).
+\end{equation}
+Since $g_{J \cup \{i\}}(U) = g_J(U) + \mathbf{1}_{i \in N(U)}$ and $g_J$ is integer-valued, Lemma~\ref{lem:hall} shows that $h_i(S) = 1$ if and only if \emph{every} minimizer $U \subseteq S$ of $g_J$ satisfies $i \in N(U)$ (any minimizer avoiding $i$ keeps the minimum unchanged, whereas if every minimizer hits $i$, all non-minimizers already exceed the minimum by at least $1$). Now let $S \subseteq D$ with $h_i(S) = 1$, take a minimizer $U$ of $g_J$ on $S$, and take \emph{any} minimizer $W$ of $g_J$ on $D$. Because $U \cap W \subseteq S$ and $U \cup W \subseteq D$,~\eqref{eq:submod} and optimality give
+\[
+  g_J(U) + g_J(W) \ge g_J(U \cap W) + g_J(U \cup W) \ge g_J(U) + g_J(W).
+\]
+Thus equality holds throughout, so $U \cap W$ minimizes $g_J$ on $S$. Hence $i \in N(U \cap W) \subseteq N(W)$; as $W$ was arbitrary, $h_i(D) = 1$.
+
+(3) Fix $S \subseteq V$. We induct on prefixes $J \subseteq \cE$ to show $M_J := \{j \in J : h_j(S) = 1\}$ is the matched token set of some maximum matching on $S$ within $J$ (equivalently, $J \mapsto m_J(S)$ is a transversal-matroid rank function). The base $J = \varnothing$ uses the empty matching. From $J$ to $J \cup \{i\}$, let $\mu$ be a maximum matching within $J$ matching $M_J$. If $h_i(S) = 0$, then $\mu$ stays maximum within $J \cup \{i\}$. If $h_i(S) = 1$, take a matching $\mu'$ within $J \cup \{i\}$ of size $|\mu| + 1$. The symmetric difference $\mu \triangle \mu'$ has maximum degree at most $2$, hence decomposes into alternating cycles and paths; since $|\mu'| = |\mu| + 1$, some component is an alternating path $P$ with one more edge of $\mu'$ than of $\mu$, whose endpoints are free in $\mu$ and matched in $\mu'$. Flipping $\mu$ along $P$ yields a matching $\tilde{\mu}$ of size $|\mu| + 1$ whose matched token set is $M_J \cup \{j\}$ for one new token $j \in (J \cup \{i\}) \setminus M_J$. Maximality of $\mu$ on $J$ forces $j = i$, so $\tilde{\mu}$ matches $M_{J \cup \{i\}}$.
+
+(4) Suppose $D \notin K$ and $D \setminus \{v\} \in K$. By Lemma~\ref{lem:hall} with $J = \cE$, every minimizer $U^* \subseteq D$ of $g_{\cE}$ satisfies $g_{\cE}(U^*) = m(D) - b(D) < 0$. Since $D \setminus \{v\} \in K$, every subset of $D \setminus \{v\}$ has $g_{\cE} \ge 0$, so $v \in U^*$. For any $i \in A_v$, we have $i \in N(U^*)$, whence
+\[
+  m_{\cE \setminus \{i\}}(D)
+  \le b(D) + g_{\cE \setminus \{i\}}(U^*)
+  = b(D) + g_{\cE}(U^*) - 1
+  = m(D) - 1.
+\]
+Hence every maximum slot matching on $D$ uses $i$, and~(3) gives $h_i(D) = 1$.
+\end{proof}
+
+% ============================================================================
+\section{Weighted cochain estimate and proofs of the main bounds}\label{sec:cochain}
+% ============================================================================
+
+Throughout this section we work over the real field $\RR$ (no square roots appear, so every step also holds over $\QQ$ when the weights are rational).
+
+\subsection{Oriented cochains and the full-simplex Hodge identity}\label{sec:hodge}
+
+Fix a total order $<$ on the finite ground set $V$ and positive real weights $w_v > 0$ ($v \in V$). Put
+\[
+  M := \sum_{v \in V} w_v, \qquad
+  \lambda_i := \sum_{v \in V : i \in A_v} w_v \quad (i \in \cE), \qquad
+  w(S) := \prod_{v \in S} w_v \quad (S \subseteq V),
+\]
+with $w(\varnothing) := 1$. Grade augmented chains and cochains on the full simplex $\Delta(V) = 2^V$ by \emph{face size} $k \in \{0, 1, \dots, |V|\}$ (size $k$ is reduced homology degree $k - 1$, with $\varnothing$ at size $0$; spaces outside $0 \le k \le |V|$ are $0$). For $S \subseteq V$ and $v \in V$, write $p_v(S) := |\{u \in S : u < v\}|$.
+
+The chain space $\widetilde{C}_{k-1}(\Delta(V); \RR)$ has basis $\{S \subseteq V : |S| = k\}$, with boundary $\partial_0(\varnothing) := 0$ and $\partial_k(S) := \sum_{v \in S} (-1)^{p_v(S)} (S \setminus \{v\})$ ($k \ge 1$). Deleting two elements $u < v$ in opposite orders cancels, so $\partial_{k-1} \circ \partial_k = 0$. For a simplicial complex $K \subseteq 2^V$ containing $\varnothing$, $\widetilde{C}_{k-1}(K; \RR)$ is spanned by the $k$-faces $F \in K$; a $k$-chain $c$ is a \emph{cycle} if $\partial_k c = 0$ and \emph{bounds in $K$} if $c \in \im(\partial_{k+1}|_{\widetilde{C}_k(K;\RR)})$.
+
+Cochains $f \in \widetilde{C}^{k-1}(\Delta(V); \RR)$ are functions $f : \binom{V}{k} \to \RR$, equipped with the weighted inner product $\langle f, g \rangle := \sum_{|S| = k} w(S) f(S) g(S)$. For $B \subseteq V$, define the restricted coboundary $\delta_B : \widetilde{C}^{k-1}(\Delta(V); \RR) \to \widetilde{C}^k(\Delta(V); \RR)$ by
+\[
+  (\delta_B f)(D) := \sum_{v \in D \cap B} (-1)^{p_v(D)} f(D \setminus \{v\}) \qquad (|D| = k + 1),
+\]
+and set $\delta := \delta_V$ (the coordinate transpose of $\partial$, with $\delta^2 = 0$). Since $w(S \cup \{v\}) = w_v w(S)$ and $p_v(S \cup \{v\}) = p_v(S)$ for $v \notin S$, the weighted adjoint $\delta_B^* : \widetilde{C}^k(\Delta(V); \RR) \to \widetilde{C}^{k-1}(\Delta(V); \RR)$ is
+\[
+  (\delta_B^* g)(S) = \sum_{v \in B \setminus S} (-1)^{p_v(S)} w_v\, g(S \cup \{v\}) \qquad (|S| = k).
+\]
+Set $U_v := \delta_{\{v\}}$ and $D_u := \delta_{\{u\}}^*$. Evaluating on any $f \in \widetilde{C}^{k-1}(\Delta(V); \RR)$ at any $k$-set $S \subseteq V$ yields
+\begin{equation}\label{eq:anticomm}
+  D_u U_v + U_v D_u = \mathbf{1}_{u = v}\, w_v I \qquad (\forall u, v \in V).
+\end{equation}
+Indeed, for $u = v$, exactly one of $v \notin S$ (where $D_v U_v$ contributes $(-1)^{2p_v(S)} w_v = w_v$) or $v \in S$ (where $U_v D_v$ contributes $(-1)^{2p_v(S)} w_v = w_v$) is active. For $u \neq v$, both terms vanish unless $u \notin S$ and $v \in S$, where
+\begin{align*}
+  (D_u U_v f)(S) &= (-1)^{p_u(S) + p_v(S \cup \{u\})} w_u\, f((S \cup \{u\}) \setminus \{v\}), \\
+  (U_v D_u f)(S) &= (-1)^{p_v(S) + p_u(S \setminus \{v\})} w_u\, f((S \setminus \{v\}) \cup \{u\}).
+\end{align*}
+Since $p_v(S \cup \{u\}) = p_v(S) + \mathbf{1}_{u < v}$ and $p_u(S \setminus \{v\}) = p_u(S) - \mathbf{1}_{v < u}$, the two exponents differ by $\mathbf{1}_{u < v} + \mathbf{1}_{v < u} = 1$, so the terms cancel. Summing~\eqref{eq:anticomm} over $u \in B$ and $v \in C$ gives the full-simplex Hodge identity
+\begin{equation}\label{eq:hodge}
+  \delta_B^* \delta_C + \delta_C \delta_B^* = \Bigl(\sum_{v \in B \cap C} w_v\Bigr) I
+  \qquad (\forall B, C \subseteq V).
+\end{equation}
+Taking $B = C$ and pairing with $g$ gives $\|\delta_B g\|^2 + \|\delta_B^* g\|^2 = (\sum_{v \in B} w_v)\|g\|^2$, hence
+\begin{equation}\label{eq:norm-bound}
+  \|\delta_B g\|^2 \le \Bigl(\sum_{v \in B} w_v\Bigr) \|g\|^2.
+\end{equation}
+
+\subsection{Proof of Theorem~\ref{thm:cochain}}\label{sec:proof-cochain}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cochain}]
+If $V = \varnothing$, then $M = 0$, $k = 0$ (the unique nonbounding cycle is $\varnothing$), and~\eqref{eq:load-bound} holds as $0 \le 0$ with $\mu(\varnothing) = 1$. Assume $M > 0$.
+
+\emph{Step 1: Harmonic cochain without square roots.}
+Let $\delta_K$ and $\delta_K^*$ be the coboundary and its weighted adjoint restricted to $K$ under $\langle f, g \rangle_K := \sum_{F \in K,\, |F|=j} w(F) f(F) g(F)$. Let $n_k$ be the number of $k$-faces of $K$ and $r_j := \operatorname{rank}(\partial_j|_K)$ ($r_0 := 0$). A nonbounding cycle of size $k$ implies $n_k - r_k - r_{k+1} > 0$. Because transposition preserves rank, inside $\widetilde{C}^{k-1}(K; \RR)$ the outgoing kernel $\ker \delta_K$ has dimension $n_k - r_{k+1}$ and contains the incoming image of dimension $r_k$. Choosing a nonzero $f \in \ker \delta_K$ orthogonal to that incoming image gives $\delta_K f = 0$ and $\delta_K^* f = 0$.
+
+Since $w(F) > 0$, we have $\langle f, f \rangle_K > 0$. Set $c := 1 / \langle f, f \rangle_K > 0$ and rescale the inner product in every degree by $c$ (preserving all adjoints without square roots). Extend $f$ by $0$ to all $k$-subsets of $V$ and put $z := \delta f$. Then $z$ vanishes on every feasible $(k+1)$-face $D \in K$ (as $z(D) = (\delta_K f)(D) = 0$), and $\delta^* f = 0$ globally on $\Delta(V)$: at $k = 0$ the target space is $0$; at $k \ge 1$, $(\delta^* f)(S) = (\delta_K^* f)(S) = 0$ for $S \in K$, while for $S \notin K$ downward closure ensures $S \cup \{v\} \notin K$ for all $v \notin S$, so every summand vanishes. Applying~\eqref{eq:hodge} ($B = C = V$) to $f$ yields $\delta^* z = M f$ and $c\|z\|^2 = c\langle f, \delta^* z \rangle = M$. Write
+\[
+  [H]_f := c \sum_{|F| = k} w(F)\, f(F)^2 H(F), \qquad
+  [H]_z := c \sum_{|D| = k + 1} w(D)\, z(D)^2 H(D).
+\]
+Then $\mu(F) := c w(F) f(F)^2$ is a probability distribution on feasible $k$-faces $F \in K$ ($[1]_f = 1$), while $[1]_z = M$.
+
+\emph{Step 2: Per-token projection inequality.}
+Fix $i \in \cE$. Let $P_i$ be the diagonal projection keeping sets $S$ with $h_i(S) = 0$, let $E$ be the diagonal projection onto infeasible $(k+1)$-sets ($D \notin K$), and set $B_i := \{v \in V : i \notin A_v\}$. We claim
+\begin{equation}\label{eq:proj-id}
+  P_i z = E\, P_i\, \delta_{B_i}\, P_i f.
+\end{equation}
+Both sides vanish on $D \in K$ and on sets with $h_i(D) = 1$. For an infeasible $(k+1)$-set $D \notin K$ with $h_i(D) = 0$, inspect each term $(-1)^{p_v(D)} f(D \setminus \{v\})$ in $z(D) = (\delta f)(D)$: if $D \setminus \{v\} \notin K$, then $f(D \setminus \{v\}) = 0$; if $D \setminus \{v\} \in K$, then Lemma~\ref{lem:prefix}(4) forces $i \notin A_v$ (so $v \in B_i$) and Lemma~\ref{lem:prefix}(2) forces $h_i(D \setminus \{v\}) = 0$ (so $(P_i f)(D \setminus \{v\}) = f(D \setminus \{v\})$). This proves~\eqref{eq:proj-id}. Dropping the $0/1$ diagonal projection $E P_i$ and applying~\eqref{eq:norm-bound} with $\sum_{v \in B_i} w_v = M - \lambda_i$ gives
+\begin{equation}\label{eq:proj-ineq}
+  M - [h_i]_z = c\|P_i z\|^2
+  \le c\|\delta_{B_i} P_i f\|^2
+  \le (M - \lambda_i)\, c\|P_i f\|^2
+  = (M - \lambda_i)\bigl(1 - [h_i]_f\bigr).
+\end{equation}
+(This holds verbatim at $k = 0$: nonbounding size-$0$ homology means no singleton is feasible, so $f$ lives on $\varnothing$, $z(\{v\}) = f(\varnothing)$, $[h_i]_f = 0$, and $[h_i]_z = \lambda_i$.)
+
+\emph{Step 3: Summing over tokens and matching defect.}
+Rearranging~\eqref{eq:proj-ineq} to $[h_i]_z \ge \lambda_i + M[h_i]_f - \lambda_i[h_i]_f$, summing over $i \in \cE$, and applying $\sum_i \lambda_i = \sum_v w_v |A_v|$ and Lemma~\ref{lem:prefix}(1) (with $m(F) = b(F)$ on the support of $f$) gives
+\begin{equation}\label{eq:m-lower}
+  [m]_z \ge \sum_{v \in V} w_v |A_v| + M[b]_f - \Bigl[\sum_{i \in \cE} \lambda_i h_i\Bigr]_f.
+\end{equation}
+Conversely, every $D$ in the support of $z$ is infeasible, so by integrality $m(D) \le b(D) - 1$ and hence $[m]_z \le [b]_z - M$. Let $Q_v$ be the diagonal indicator of containing $v$, i.e., $(Q_v g)(S) := \mathbf{1}_{v \in S}\, g(S)$. Directly on $(k+1)$-sets, $Q_v \delta = \delta Q_v + U_v$. Using $\delta^* z = M f$, $\delta^* f = 0$, and $\delta^* U_v + U_v \delta^* = w_v I$ from~\eqref{eq:hodge},
+\[
+  [Q_v]_z = c\langle z, \delta Q_v f \rangle + c\langle \delta f, U_v f \rangle
+  = c\langle \delta^* z, Q_v f \rangle + c\langle f, \delta^* U_v f \rangle
+  = M[Q_v]_f + w_v.
+\]
+Multiplying by $b_v$ and summing over $v \in V$ gives $[b]_z = M[b]_f + \sum_{v \in V} w_v b_v$ (immediate from face sizes when all $b_v = r$). Substituting into $[m]_z \le [b]_z - M$ and comparing with~\eqref{eq:m-lower} cancels $M[b]_f$ and yields~\eqref{eq:load-bound}. Finally, if $\lambda_i \le 1$ for all $i \in \cE$, then $\sum_i \lambda_i h_i(F) \le m(F) = b(F)$ on $K$; if also $b_v \le r$, then $b(F) \le rk$ for $|F| = k$, giving~\eqref{eq:quota-bound}. When $|A_v| - b_v + 1 \ge r$ for all $v$, the left-hand side of~\eqref{eq:quota-bound} is at least $rM$, ruling out any nonbounding cycle of size $k < M$.
+\end{proof}
+
+\subsection{Colorful face lifting}\label{sec:colorful}
+
+\begin{lemma}[Colorful face / topological Hall]\label{lem:colorful}
+Let $K$ be a finite simplicial complex on ground set $V$ containing $\varnothing$, with a player-label map $\ell : V \to \cP$ to a finite set $\cP$. Put $K[Q] := \{F \in K : \ell(F) \subseteq Q\}$. If for every nonempty $Q \subseteq \cP$, every cycle of size $|Q| - 1$ in $K[Q]$ bounds in $K[Q]$, then $K$ contains a face $F$ of size $|\cP|$ with $\ell(F) = \cP$.
+\end{lemma}
+
+\begin{proof}
+Fix total orders on $\cP$ and $V$. Inductively construct a chain map $\phi : \widetilde{C}_*(\Delta(\cP); \RR) \to \widetilde{C}_*(K; \RR)$ with $\phi(\varnothing) = \varnothing$ and $\phi(Q) \in \widetilde{C}_{|Q|-1}(K[Q]; \RR)$ for every nonempty $Q \subseteq \cP$. For $|Q| = 1$ ($Q = \{p\}$), $\phi(\partial\{p\}) = \varnothing$ is a size-$0$ cycle in $K[\{p\}]$; fill it in $K[\{p\}]$ to define $\phi(\{p\})$. For $|Q| \ge 2$, every facet $Q \setminus \{p\}$ maps into $K[Q \setminus \{p\}] \subseteq K[Q]$, so $\phi(\partial Q)$ is a cycle of size $|Q| - 1$ in $K[Q]$ (as $\partial\phi(\partial Q) = \phi(\partial^2 Q) = 0$); fill it in $K[Q]$ to define $\phi(Q)$.
+
+Define $\pi : \widetilde{C}_*(K; \RR) \to \widetilde{C}_*(\Delta(\cP); \RR)$ by $\pi(\varnothing) := \varnothing$, sending $F = (v_0 < \dots < v_{k-1})$ to $0$ if $\ell$ repeats a label on $F$ and to $\operatorname{sgn}(\sigma)\, \ell(F)$ otherwise, where $\sigma$ sorts $(\ell(v_0), \dots, \ell(v_{k-1}))$ into increasing order on $\cP$. Then $\partial \circ \pi = \pi \circ \partial$ on every face $F$: for distinct labels, sorting commutes with deletions; for one repeated pair $\ell(v_a) = \ell(v_b)$ ($a < b$), only deletions $a$ and $b$ avoid repetitions, carrying deletion signs $(-1)^a$ and $(-1)^b$ while moving the surviving copy across the $b - a - 1$ intermediate entries multiplies the sorting sign by $(-1)^{b-a-1}$, so the two terms cancel since $(-1)^a(-1)^{b-a-1} + (-1)^b = 0$; with more repetitions, every deletion still repeats a label, so both sides vanish.
+
+Finally, $\pi(\phi(Q)) = Q$ for all $Q \subseteq \cP$ by induction on $|Q|$: it holds for $\varnothing$, and for $|Q| \ge 1$ we have $\pi(\phi(Q)) = \alpha Q$ ($\alpha \in \RR$) with $\alpha\,\partial Q = \partial\pi(\phi(Q)) = \pi(\phi(\partial Q)) = \partial Q \neq 0$ (including $\partial\{p\} = \varnothing \neq 0$), forcing $\alpha = 1$. Thus $\pi(\phi(\cP)) = \cP \neq 0$, so some face $F \in K$ in the support of $\phi(\cP)$ has size $|\cP|$ and $\ell(F) = \cP$.
+\end{proof}
+
+\subsection{Proofs of Theorem~\ref{thm:band} and Corollaries~\ref{cor:two-val}--\ref{cor:spread}}\label{sec:main-proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:band}]
+Let $T > 0$ be feasible for $\CLP(T)$. Delete zero-value items (merging identical reduced configurations), normalize each player's LP weight sum to $1$ by dividing $x_{p,C}$ by $s_p := \sum_C x_{p,C} \ge 1$ (weakly lowering item loads), and scale values to $u_i := 2a_i/T$ (LP threshold $2$, target $1$, fats $u_i \ge 1$, thin items $1/r \le u_i < 1/(r - 1)$).
+
+Form the row-token system $(V, \cE, (A_v), (b_v), (w_v))$ as follows. Take one distinct row $v = (p, C) \in V$ for each positive configuration $x_{p,C} > 0$, with player label $\ell(v) := p$, weight $w_v := x_{p,C} > 0$, and constant quota $b_v := r$. Let $\cE$ contain one token per actual thin item plus a private disjoint block $E_f$ of $2r - 1$ formal tokens for each fat item $f$. If $C$ contains a fat item, choose one such fat $f \in C$ and set $A_v := E_f$ (a rounding candidate of size $2r - 1$). If $C$ is all-thin, then $u(C) \ge 2$; because any $2r - 2$ thin items sum to strictly less than $(2r - 2)/(r - 1) = 2$, we have $|C| \ge 2r - 1$. Pick any $A_v \subseteq C$ of size $2r - 1$; every $r$-subset of $A_v$ sums to at least $r \cdot (1/r) = 1$. Every thin token $i$ and every formal token in $E_f$ appears only in rows whose configuration contains its underlying item, so $\lambda_i \le 1$ for all $i \in \cE$.
+
+For any nonempty $Q \subseteq \cP$, restricting to $V[Q] := \{v \in V : \ell(v) \in Q\}$ induces $K[Q]$, preserves $\lambda_i \le 1$, and has total weight $M_Q = \sum_{p \in Q} \sum_C x_{p,C} = |Q|$. Since every row has $b_v = r$ and $|A_v| - b_v + 1 = r$, Theorem~\ref{thm:cochain} implies that every cycle of size $|Q| - 1 < M_Q$ in $K[Q]$ bounds in $K[Q]$. By Lemma~\ref{lem:colorful}, $K$ contains a feasible colorful face $F = \{v_p : p \in \cP\}$ with one row per player. Take a slot matching saturating all $r|\cP|$ slots of $F$. Allocate each all-thin row $v_p \in F$ the $r$ distinct thin items matched to its slots (scaled value $\ge 1$), and allocate each fat-candidate row $v_p \in F$ its chosen physical fat item $f$ (scaled value $\ge 1$). Two players in $F$ cannot share the same fat $f$, since matching their $2r$ slots inside $E_f$ would require $2r$ distinct tokens from $|E_f| = 2r - 1$. Because thin tokens and fat blocks are disjoint across distinct items, the allocated sets are pairwise disjoint subsets of $R_p$ of value at least $T/2$. Sharpness is proved in Section~\ref{sec:sharpness}.
+\end{proof}
+
+\begin{remark}[Weaker configuration-level and variable-quota hypothesis]\label{rem:weaker}
+The proof of Theorem~\ref{thm:band} requires only that each positive all-thin configuration $C$ admit an integer quota $1 \le b_v \le r$ and a core $A_v \subseteq C$ of size at least $b_v + r - 1$ whose every $b_v$-subset has scaled value at least $1$ (keeping fat blocks of size $2r - 1$ at quota $r$), allowing out-of-band items and different quotas even within the same player.
+\end{remark}
+
+\paragraph{Elementary sorted-slot proof for no-fat instances.}
+We record the self-contained one-paragraph proof that $\OPT \ge T/2$ whenever $\CLP(T)$ is feasible ($T > 0$) and \emph{every} item is thin ($u_i := 2a_i/T < 1$), for arbitrary thin values. Normalize player weights to $1$, and let $x_{p,i} := \sum_{C \ni i} x_{p,C}$ be player $p$'s marginal on item $i$; then $\sum_p x_{p,i} \le 1$ and $\sum_{i \in R_p} u_i x_{p,i} \ge 2$, forcing total length $L_p := \sum_{i \in R_p} x_{p,i} > 2$ and $k_p := \lfloor L_p \rfloor \ge 2$. Order $R_p$ in nonincreasing value $u_i$ and concatenate intervals of lengths $x_{p,i}$ along $[0, L_p]$. Cut $[0, L_p]$ at $1, \dots, k_p$ into $k_p$ unit-length \emph{full slots} $I_{p,1}, \dots, I_{p,k_p}$ and a remainder $I_{p,k_p+1}$ of length $L_p - k_p < 1$. Connect full slot $(p, s)$ to item $i$ when their overlap has positive length. Overlap lengths sum to $1$ per full slot and at most $1$ per item, so every subset $W$ of full slots has $|N(W)| \ge |W|$; Lemma~\ref{lem:hall} ($b_v = 1$) gives a matching assigning every full slot $(p, s)$ a distinct overlapping item $i_{p,s}$. By nonincreasing order, $u_{i_{p,s}}$ is at least the value integral $V_{p,s+1}$ over slot $s + 1$ (length $\le 1$, including $s = k_p$). Summing over $s = 1, \dots, k_p$ gives
+\[
+  \sum_{s=1}^{k_p} u_{i_{p,s}}
+  \ge \sum_{s=2}^{k_p+1} V_{p,s}
+  = \sum_{i \in R_p} u_i x_{p,i} - V_{p,1}
+  > 2 - 1 = 1,
+\]
+since $V_{p,1} < 1$ (all $u_i < 1$).
+
+\begin{proof}[Proof of Corollary~\ref{cor:two-val}]
+If $T^* = 0$, the bound is trivial. Otherwise let $T := T^* > 0$, drop zero items, and set $u_i := 2a_i/T^*$. If both positive scaled values are $\ge 1$, Theorem~\ref{thm:band} with $r = 2$ (no thin items) gives $\OPT \ge T^*/2$. If exactly one value $u \in (0, 1)$ is thin (allowing arbitrarily many distinct fat values), put $r := \lceil 1/u \rceil \ge 2$; then $1/r \le u < 1/(r - 1)$, and Theorem~\ref{thm:band} applies. If both values are thin, the sorted-slot argument above gives $\OPT \ge T^*/2$. Sharpness for $\varepsilon = 1/(2r)$ is in Section~\ref{sec:sharpness}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:thirds}]
+For a $(1, 1/3)$-restricted instance with feasible $\CLP(1)$, Corollary~\ref{cor:two-val} ($T = 1$, $u_i = 2a_i \in \{2, 2/3\}$, band $r = 2$) gives an integral allocation of minimum value at least $1/2$. Because every subset sum of $\{1, 1/3\}$ is a multiple of $1/3$, every player receives at least $2/3$. (Equivalently, at threshold $1$ and target $2/3$, every all-thin configuration contains at least $3 = 2r - 1$ items of value $1/3$, any $r = 2$ of which reach $2/3$, directly satisfying Remark~\ref{rem:weaker}.) Sharpness at $T^* = 1$ and $\OPT = 2/3$ is in Section~\ref{sec:sharpness}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:spread}]
+First fix an integer $r \ge 2$ and $\beta \in [1/r, 1)$, and set $R := 1 + (r - 1)\beta$. Suppose $\CLP(T)$ is feasible ($T > 0$) and in the scaling $u_i := R a_i / T$ every thin item lies in $[1/r, \beta]$. Normalize player weights to $1$ and keep the fat blocks of size $2r - 1$ at quota $r$. For each positive all-thin configuration $C$ of size $n := |C|$, discarding its $r - 1$ largest items leaves value at least $R - (r - 1)\beta = 1$ (so $n \ge r$). Set $A_v := C$ and $b_v := \min(r,\, n - r + 1) \in \{1, \dots, r\}$. Every $b_v$-subset of $C$ reaches $1$: if $b_v = r$, every item is $\ge 1/r$; if $b_v = n - r + 1 < r$, the $b_v$ smallest items are the remainder after discarding the $r - 1$ largest. Moreover, $|A_v| - b_v + 1 = \max(n - r + 1,\, r) \ge r$. Theorem~\ref{thm:cochain} and Lemma~\ref{lem:colorful} (Remark~\ref{rem:weaker}) immediately give $\OPT \ge T/R$.
+
+If an instance has no thin items in either scaling below, only fat singletons arise and $\OPT \ge T/R$ holds directly. Otherwise let $u_{\min} > 0$ and $u_{\max} < 1$ be the extreme thin values:
+\begin{enumerate}
+  \item For $R = 1 + \kappa$ ($\kappa \in [1, 2)$) with $u_{\max}/u_{\min} \le \kappa$, set $r := \lceil 1/u_{\min} \rceil \ge 2$. Then $u_{\min} \ge 1/r$ and $(r - 1)u_{\min} < 1$, so $(r - 1)u_{\max} \le (r - 1)\kappa u_{\min} < \kappa$ and $1 + (r - 1)u_{\max} < R$; apply the estimate above with $\beta := u_{\max}$.
+  \item For $r \ge 3$ and $R = 2 + \frac{1}{r - 1}$ with thin values in $[1/(r+1),\, 1/(r-1))$, we have $u_{\max} < 1/(r - 1) < 1$ and $1 + r u_{\max} < 1 + \frac{r}{r - 1} = R$; apply the estimate with band parameter $r + 1$ and $\beta := u_{\max}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+% ============================================================================
+\section{Sharpness, mixed-value extensions, and a local obstruction}\label{sec:extensions}
+% ============================================================================
+
+\subsection{Sharpness in every band and endpoint checks}\label{sec:sharpness}
+
+Fix any integer $d \ge 2$ and set $q := d + 1$. Take $q$ pairwise disjoint pools $L_1, \dots, L_q$ of $d + 1$ unit items each, plus $q - 1$ common items of value $d$. For each $j \in \{1, \dots, q\}$, a \emph{resident} desires $L_j$ alone, and a \emph{companion} desires $L_j$ and all $q - 1$ common items ($2q$ players total).
+
+At $T = d$, give each resident weight $1/q$ on each of the $q$ one-item deletions of $L_j$, and each companion weight $1/q$ on $L_j$ and $1/q$ on each common singleton. Every player sum, unit load ($(q-1)/q + 1/q$), and common load ($q/q$) equals $1$, so $\CLP(d)$ is feasible. At any $T > d$, each resident's sole valid configuration is $L_j$, consuming all unit loads in every pool; hence every positive configuration of every companion must use at least one common item, forcing total load at least $q > q - 1$ on the $q - 1$ common items, impossible. Thus $T^* = d$. Integrally, some companion receives no common item and splits $L_j$ with its resident, giving $\OPT \le \lfloor(d+1)/2\rfloor = \lceil d/2 \rceil$; splitting $L_1$ as evenly as possible and assigning all other residents their pools and other companions distinct common items achieves equality. Hence
+\[
+  T^* = d, \qquad \OPT = \lceil d/2 \rceil.
+\]
+This single family yields three sharp consequences:
+\begin{itemize}
+  \item \emph{Exact gap $2$ in every band $r \ge 2$:} $d = 2r$ gives $T^* = 2r$, $\OPT = r$, gap $2$, and scaled unit value $u_i = 2/d = 1/r \in [1/r, 1/(r - 1))$ (rescaling by $1/(2r)$ gives a $(1, 1/(2r))$ instance of exact gap $2$).
+  \item \emph{Sharpness of Corollary~\ref{cor:thirds}:} $d = 3$ divided by $3$ gives an $8$-player $(1, 1/3)$ instance ($4$ pools of four $1/3$-items and $3$ common $1$-items) with $T^* = 1$ and $\OPT = 2/3$ (exact gap $3/2$).
+  \item \emph{Weakening $2r - 1$ to $2r - 2$ fails for all $r \ge 3$:} Setting $d = 2r - 2 \ge 4$ ($r \ge 3$) gives strictly thin unit items ($u_i = 1/(r - 1) < 1$), fat common items ($u = 2$), and thin LP configurations trimmable to $2r - 2$ units of value $d$, yet $\OPT = r - 1 < r$, so no allocation gives every player a fat item or $r$ units. (At $r = 2$, $d = 2$ makes the units themselves fat, $u_i = 1$, and no two strictly thin items reach scaled value $2$.)
+\end{itemize}
+Theorem~\ref{thm:cochain} itself is also tight at every $r \ge 2$: two quota-$r$ rows sharing $2r - 1$ tokens with weights summing to $1$ have $K = \{\varnothing, \{1\}, \{2\}\}$, a nonbounding size-$1$ cycle $\{1\} - \{2\}$, and equality $r = rk$ in~\eqref{eq:quota-bound}.
+
+\subsection{Mixed-load criterion and disjoint multi-band cores}\label{sec:multiband}
+
+The full load-weighted bound~\eqref{eq:load-bound} immediately handles different thin bands coexisting in one LP solution---even within the same player---whenever shared thin items carry a single quota.
+
+\begin{proposition}[Mixed-load criterion and disjoint multi-band cores]\label{prop:multiband}
+Consider a finite restricted instance at normalized target $1$.
+\begin{enumerate}
+  \item \emph{(Mixed-load criterion.)} Suppose $V$ is a finite ground set of rounding-candidate rows (each labelled by $\ell(v) \in \cP$, with $A_v \subseteq \cE$, quota $1 \le b_v \le |A_v|$, and weight $w_v > 0$) such that every $b_v$-subset of $A_v$ delivers value at least $1$ (encoding each physical fat item by one exclusive token of quota $1$). If the loads $\lambda_i := \sum_{v : i \in A_v} w_v$ satisfy
+  \begin{equation}\label{eq:mixed-cond}
+    \sum_{v : \ell(v) = p} w_v(|A_v| - b_v + 1) \ge 1 \quad (\forall p \in \cP),
+    \qquad
+    \sum_{i \in H} \lambda_i \le 1 \quad (\forall v \in V,\; H \subseteq A_v,\; |H| = b_v),
+  \end{equation}
+  then an integral allocation of value at least $1$ exists.
+  \item \emph{(Disjoint multi-band cores.)} Let $\CLP(T)$ be feasible ($T > 0$), scaled by $u_i := 2a_i/T$. If in a normalized feasible solution every positive all-thin configuration $C$ contains a chosen core $A_v \subseteq C$ of size $2b_v - 1$ ($b_v \ge 2$) whose every $b_v$-subset has value at least $1$, and every physical thin item used in at least one core has a single common quota $b(i)$ across all cores using it (with arbitrary fat incidences), then $\OPT \ge T/2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Restricting to any nonempty $Q \subseteq \cP$ preserves total credit $\ge |Q|$ and weakly lowers loads ($\lambda_i^Q \le \lambda_i$). On any feasible $k$-face $F \in K[Q]$, Lemma~\ref{lem:prefix}(3) shows that $\{i \in \cE : h_i(F) = 1\}$ is the matched token set of a slot matching saturating $F$, partitioning into disjoint sets $H_v \subseteq A_v$ of size $b_v$ ($v \in F$). By~\eqref{eq:mixed-cond}, $\sum_i \lambda_i^Q h_i(F) = \sum_{v \in F} \sum_{i \in H_v} \lambda_i^Q \le k$. Hence~\eqref{eq:load-bound} rules out a nonbounding cycle of size $k = |Q| - 1$ in $K[Q]$, and Lemma~\ref{lem:colorful} yields a colorful feasible face whose slot matching gives the allocation.
+
+(2) Give each positive fat-containing row one exclusive fat token with $b_v = 1$, $|A_v| = 1$, and $w_v := x_{p,C}$; give each positive all-thin row its core $A_v$ of size $2b_v - 1$, quota $b_v$, and $w_v := x_{p,C}/b_v$. Each row earns credit $x_{p,C}$ (summing to $1$ per player), every fat token has load $\le 1$, and every core thin item $i$ has load $\lambda_i \le \frac{1}{b(i)} \sum_{C \ni i} x_{p,C} \le 1/b(i)$, so every $b_v$-subset $H \subseteq A_v$ has load sum $\le 1$. Apply~(1).
+\end{proof}
+
+\subsection{Two un-fatted players and disjoint thin pools}\label{sec:pools}
+
+For completely arbitrary mixed thin values, exact factor $2$ still holds in two natural structural regimes.
+
+\begin{proposition}[Two un-fatted players and disjoint thin pools]\label{prop:two-missed-pools}
+Let $\CLP(T)$ be feasible ($T > 0$) on a finite restricted instance with arbitrary nonnegative item values, scaled to $u_i := 2a_i/T$ (threshold $2$, target $1$, fats $u_i \ge 1$). Then $\OPT \ge T/2$ holds under either condition:
+\begin{enumerate}
+  \item A maximum-cardinality matching between players $\cP$ and their desired fat items misses at most $2$ players.
+  \item Among players whose total desired thin value is at least $2$, their thin desire sets are pairwise identical or disjoint (with arbitrary fat incidences and pool multiplicities).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Normalize player weights to $1$ and drop zero-value items.
+
+(1) Call two positive all-thin configurations $A, B$ (possibly $A = B$) \emph{incompatible} if no disjoint subsets $S \subseteq A$ and $S' \subseteq B$ have $u(S), u(S') \ge 1$. Let $\cM(A)$ be the nonempty family of inclusion-minimal value-$\ge 1$ subsets of $A$. We claim $A, B$ are incompatible iff $\cM(A) = \cM(B)$ and $\cM(A)$ is intersecting. Indeed, if $A, B$ are incompatible, then for any $S \in \cM(A)$ we have $u(B \setminus S) < 1$, whence $u(B \cap S) = u(B) - u(B \setminus S) > 1$; minimality of $S$ forces $S \subseteq B$, so $S \in \cM(B)$. Symmetry yields $\cM(A) = \cM(B)$, and incompatibility forbids disjoint members; the converse shrinks any disjoint packing to minimal bundles.
+
+Incompatibility thus partitions the non-self-packable positive all-thin configurations into equivalence classes (one per intersecting $\cM$); place each self-packable configuration in its own singleton class. Any two distinct classes are compatible. Every class $\cK$ has total LP weight $\le 1$: pick any $S \in \cM$ and any $i \in S$; every configuration in $\cK$ contains $i$, so its mass is bounded by the load of $i$. Replace each fat-containing configuration by one of its fats and each all-thin configuration by its class. This gives a fractional matching saturating $\cP$ into fats and classes (loads $\le 1$), hence by Lemma~\ref{lem:hall} an integral matching into distinct fats and distinct classes. Discard the class edges and augment the fat matching in the full desired-fat graph to maximum cardinality. Augmenting paths keep all formerly fat-matched players covered, so the $\le 2$ remaining players form a subset of those originally assigned distinct classes; their compatible representative configurations yield disjoint value-$\ge 1$ thin bundles disjoint from all allocated fats.
+
+(2) Group the thin-eligible players ($u(R_p^{\mathrm{thin}}) \ge 2$) by their full thin desire sets into pairwise disjoint pools (other players use only fats). Fix a pool $P$ ($u(P) \ge 2$) and let $m \ge 1$ be the maximum number of pairwise disjoint value-$\ge 1$ bundles in $P$. We construct prices $y_i \ge 0$ ($i \in P$) with $y(P) \le m$ such that $y(C) \ge 1$ for every $C \subseteq P$ with $u(C) \ge 2$. If $u(P) \le 2m$, set $y_i := u_i/2$. Otherwise choose $m$ disjoint minimal value-$\ge 1$ bundles $S_1, \dots, S_m \subseteq P$; by maximality, the remainder $R := P \setminus \bigcup_{j=1}^m S_j$ has $u(R) < 1$. Because all items are thin, each $S_j$ has size $s_j \ge 2$; summing $u(S_j) - u_i < 1$ over $i \in S_j$ gives $(s_j - 1)u(S_j) < s_j$, so $u(S_j) < 2$ always and $u(S_j) < 3/2$ if $s_j \ge 3$. Two bundles of size $\ge 3$ would force $u(P) < 2(m - 2) + 3 + 1 = 2m$, impossible. Set aside $m - 1$ pairs (none if $m = 1$) at price $1/2$ per item (total $m - 1$).
+
+Let $L \subseteq P$ be the remaining items (the last bundle plus $R$). Then $L$ contains a unit bundle but no two disjoint ones. Let $E_L \subseteq L$ be the union of all minimal unit bundles in $L$ ($E_L \neq \varnothing$), and set $y_i := u_i / u(E_L)$ on $E_L$ (total $1$) and $0$ on $L \setminus E_L$. For every minimal unit bundle $S \subseteq L$, $u(L \setminus S) < 1 \le u(S)$, so $u(E_L) \le u(L) = u(S) + u(L \setminus S) < 2u(S)$ and $y(S) > 1/2$. Thus any value-$\ge 1$ subset of $L$ costs $> 1/2$, and any $C \subseteq L$ with $u(C) \ge 2$ satisfies $u(C \setminus S) < 1$, forcing $u(C \cap S) > 1$ and $S \subseteq C$ for every minimal $S \subseteq L$, whence $E_L \subseteq C$ and $y(C) = 1$. Any $C \subseteq P$ with $u(C) \ge 2$ using $\ge 2$, $1$, or $0$ set-aside items therefore costs $\ge 1$, $> 1/2 + 1/2 = 1$, or $1$, respectively. Summing $y(C) \ge 1$ over positive all-thin configurations in $P$ bounds their total LP mass by $y(P) \le m$. Splitting each such weight $x_{p,C}$ evenly across $m$ bundle slots representing $S_1, \dots, S_m$ (and each fat-containing configuration onto one fat item) yields a player-saturating fractional matching with right loads $\le 1$; Lemma~\ref{lem:hall} produces the integral allocation.
+\end{proof}
+
+\subsection{Selector lemma, half-integral and two-configuration solutions}\label{sec:selector}
+
+A purely matching-based argument yields exact factor $2$ for half-integral or two-configuration LP solutions with arbitrary item values, while a three-copy Fano system explains why general LPs cannot be reduced to two choices below $3$.
+
+\begin{proposition}[Selector lemma and factor two for small-support LPs]\label{prop:selector}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Selector lemma.)} Suppose each player $p \in \cP$ has a finite list of nonempty candidate sets $C \subseteq R_p$ with weights $q_C > 0$ summing to $1$ per player (repetitions indexed as distinct occurrences). In each occurrence $C$, choose a top item $t_C \in C$ and pairwise disjoint nonempty blocks $B \subseteq C \setminus \{t_C\}$ (allowing zero blocks and leftovers). If every item $i \in \cI$ satisfies
+  \begin{equation}\label{eq:selector}
+    \sum_{C : t_C = i} q_C + \sum_{C, B : i \in B} \frac{1}{|B|} \le 1,
+  \end{equation}
+  then some integral allocation gives every player $p$ at least $\min_{C \text{ of } p}\bigl(a_{t_C} + \sum_{B \text{ in } C} \min_{i \in B} a_i\bigr)$.
+  \item \emph{(Exact factor $2$.)} For any finite restricted instance with feasible $\CLP(T)$ ($T > 0$) and arbitrary item values, $\OPT \ge T/2$ holds if $\CLP(T)$ admits: \emph{(a)} a half-integral feasible solution ($x_{p,C} \in \frac{1}{2}\ZZ_{\ge 0}$); \emph{(b)} a feasible solution where every positive all-thin configuration (items $< T/2$) has raw weight $x_{p,C} \ge 1/2$; or \emph{(c)} a normalized feasible solution with at most $2$ positive configurations per player (arbitrary weights).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Make one player slot per $p \in \cP$ (sending weight $q_C$ to $t_C$, summed over occurrences sharing a top) and one block slot for every block $B$ of every occurrence (sending weight $1/|B|$ to each $i \in B$). Each slot sends $1$ and~\eqref{eq:selector} bounds each item's received weight by $1$, so Lemma~\ref{lem:hall} saturates every slot. For each $p$, choose an occurrence $C$ realizing the top item matched to $p$'s slot and allocate $p$ that top item plus the items matched to all block slots of $C$.
+
+(2) For any configuration $C = \{i_1, \dots, i_m\}$ sorted by $a_{i_1} \ge \dots \ge a_{i_m}$, setting $t_C := i_1$ and pair blocks $B_j := \{i_{2j}, i_{2j+1}\}$ ($1 \le j \le \lfloor (m - 1)/2 \rfloor$, discarding a final even $i_m$) yields at least the odd-index sum $\sum_{r \ge 0} a_{i_{2r+1}} \ge a(C)/2$. A configuration containing a fat $f$ ($a_f \ge T/2$) instead takes $t_C := f$ and no blocks.
+\emph{(a)} Split weight-$1$ configurations into two half-units and keep two half-units per player; each item occurs at most twice, so $q_C := 1/2$ with pair blocks satisfies~\eqref{eq:selector}.
+\emph{(b)} With raw player mass $s_p := \sum_C x_{p,C} \ge 1$, set $q_C := x_{p,C}/s_p \le x_{p,C}$, using pair blocks on all-thin configurations (each block incidence contributes $1/2 \le x_{p,C}$) and no blocks on fat-containing ones;~\eqref{eq:selector} is bounded by raw LP loads $\le 1$.
+\emph{(c)} In a normalized $\le 2$-configuration solution, every player has either a unique configuration of weight $> 1/2$ or two of weight $1/2$. Any $> 1/2$ configuration is disjoint from every other $\ge 1/2$ configuration (else a shared item exceeds load $1$). Allocate every $> 1/2$ configuration in full, remove those players and their other choices, and apply~(a) to the remaining players.
+\end{proof}
+
+\begin{remark}[Four-player sharpness and the Fano $14 > 12$ barrier]\label{rem:fano}
+Proposition~\ref{prop:selector}(2) is sharp on $4$ players: take a $2 \times 2$ grid of four unit items plus two value-$2$ fats $f_R, f_C$, where two row players desire their row and $f_R$ and two column players desire their column and $f_C$. Weight $1/2$ on each line and fat gives a half-integral $\CLP(2)$ solution; at $T > 2$ all four players need one of the two fats, so $T^* = 2$; integrally, some row and some column player miss their fats and their lines intersect, forcing $\OPT = 1$ (attained on the diagonals).
+
+Conversely, general $\CLP(R)$ solutions cannot be reduced to two occurrences per player of global item multiplicity $\le 2$ (or to half-integral $\CLP(2)$) even as $R \uparrow 3$. Fix $R \in (2, 3)$ and take three disjoint copies of the cyclic Fano plane ($\{0, 1, 3\} + j \bmod 7$ on seven points of value $R/3$ per copy, one player per line) plus $14$ common value-$R$ fats desired by all $21$ players. Weight $1/3$ per line and $1/21$ per fat gives $T^* = R$ (with $\OPT = 2R/3$: give $7$ distinct lines disjoint pairs---$3, 2, 2$ across copies---and $14$ players the fats). Yet among $42$ occurrences with global item multiplicity $\le 2$, at most $2 \cdot 14 = 28$ can use a fat, leaving at least $14$ all-thin occurrences; since $R/3 < 1$, any all-thin occurrence with $\le 2$ points has odd-index sum $\le R/3 < 1$, forcing all $3$ points of its line; however, each $7$-point copy has only $2 \cdot 7 = 14$ point incidences, fitting at most $\lfloor 14/3 \rfloor = 4$ three-point occurrences per copy and hence at most $3 \cdot 4 = 12 < 14$ in total.
+\end{remark}
+
+\subsection{A sharp \texorpdfstring{$7/9$}{7/9} local obstruction on \texorpdfstring{$(2,1,1,1)$}{(2,1,1,1)}}\label{sec:obstruction}
+
+Already at LP threshold $5$ and target $3$ with thin values $2$ and $1$, the minimal all-thin configuration types are $(2,2,2)$, $(2,2,1)$, $(1,1,1,1,1)$, and $(2,1,1,1)$. The first three admit uniform cores, whereas $(2,1,1,1)$ blocks even arbitrary mixtures inside Proposition~\ref{prop:multiband}(1).
+
+\begin{proposition}[Sharp $7/9$ local obstruction]\label{prop:obstruction}
+Consider a single player desiring four individual items of values $(2, 1, 1, 1)$ at allocation target $3$. Over all finite collections of quota rows $(A_v, b_v)$ on subsets of these four items with $1 \le b_v \le |A_v|$ and weights $w_v > 0$ such that every $b_v$-subset of $A_v$ reaches $3$ and the loads $\lambda_i := \sum_{v : i \in A_v} w_v$ satisfy $\sum_{i \in H} \lambda_i \le 1$ for every row $v$ and every $H \subseteq A_v$ of size $b_v$, the maximum player credit is
+\[
+  \max \sum_v w_v(|A_v| - b_v + 1) = \frac{7}{9}.
+\]
+\end{proposition}
+
+\begin{proof}
+No singleton reaches $3$, and no triple has quota $2$ (every triple has two $1$'s). Thus the admissible types $(A, b)$ with $1 \le b \le |A|$ are the three big-small pairs ($b = 2$), all four triples ($b = 3$), the full $4$-set ($b = 4$), and the unique slack row $(4, 3)$ (all four items, $b = 3$).
+
+\emph{Case 1: The slack row $(4, 3)$ is present.} Every $3$-subset has load sum $\le 1$; summing all four gives $3\sum_{i=1}^4 \lambda_i \le 4$, so $\sum_i \lambda_i \le 4/3$. Every admissible row satisfies $2(|A_v| - b_v + 1) \le |A_v|$ (for $b_v = |A_v| \ge 2$ and for $(4, 3)$), so credit is at most $\frac{1}{2}\sum_v w_v |A_v| = \frac{1}{2}\sum_i \lambda_i \le 2/3 < 7/9$.
+
+\emph{Case 2: Every positive row has $b_v = |A_v|$.} Credit is $W := \sum_v w_v$, and $\lambda(A_v) \le 1$ for each positive row. Put $c := (2/3, 1/3, 1/3, 1/3)$ with $2/3$ on the $2$-item. Every admissible row uses either the $2$-item and a $1$-item or all three $1$-items, so $c(A_v) \ge 1$. Hence
+\[
+  W \le \sum_v w_v\, c(A_v) = c \cdot \lambda,
+  \qquad
+  \|\lambda\|^2 = \sum_v w_v\, \lambda(A_v) \le W.
+\]
+Expanding $\sum_{i<j}(c_i\lambda_j - c_j\lambda_i)^2 \ge 0$ gives $(c \cdot \lambda)^2 \le \|c\|^2\|\lambda\|^2 = \frac{7}{9}\|\lambda\|^2$, so $W^2 \le \frac{7}{9} W$ and $W \le 7/9$.
+
+Weight $2/9$ on each big-small pair and $1/9$ on the triple of $1$'s (all with $b_v = |A_v|$) gives $\lambda = c$, $\lambda(A_v) = 1$ on every positive row, and credit $7/9$.
+\end{proof}
+
+Since the single-player instance $(2,1,1,1)$ has $\OPT = 5$, Proposition~\ref{prop:obstruction} is an obstruction to the local certificate~\eqref{eq:mixed-cond}, not to the true gap. (Requiring $b_v \le |A_v|$ is essential, as a vacuous row with $b_v > |A_v|$ imposes no $b_v$-subset load constraint.)
+
+% ============================================================================
+\section{Formal verification in Lean~4, open problems, and provenance}\label{sec:formal}
+% ============================================================================
+
+\paragraph{Lean~4.36.0 formalization (\textnormal{\texttt{lean4/}}).}
+All main positive theorems and the exact band-sharpness lower bound are formalized end-to-end in Lean~4.36.0 with Mathlib (\texttt{v4.36.0}), spanning $19$ source files and $2{,}668$ lines (with \texttt{Defs.lean} matching the bare specification of~\cite{Qian2027gap3} verbatim). The build (\texttt{lake --wfail build}, $3{,}528$ jobs) completes with zero warnings and zero forbidden constructs (\texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or \texttt{set\_option}); \texttt{verify\_lean.sh} verifies that all $92$ public theorem declarations depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]} and replays \texttt{SantaClausGap2.MainTheorem} cleanly via \texttt{lake env leanchecker --fresh}. Table~\ref{tab:lean} indexes the $13$ exported public theorems in \texttt{SantaClausGap2/MainTheorem.lean}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Exported Lean~4 theorem (\texttt{SantaClausGap2.*}) & Paper result \\
+\midrule
+\texttt{matching\_complex\_quota\_bound\_weighted} & Theorem~\ref{thm:cochain}, Eq.~\eqref{eq:load-bound} \\
+\texttt{matching\_complex\_quota\_bound} & Theorem~\ref{thm:cochain}, Eq.~\eqref{eq:quota-bound} \\
+\texttt{santa\_claus\_single\_band\_gap\_two} & Theorem~\ref{thm:band} (single band $[1/r,1/(r-1))$) \\
+\texttt{santa\_claus\_two\_value\_gap\_two} & Corollary~\ref{cor:two-val} (two-value / $(1,\varepsilon)$ gap $2$) \\
+\texttt{santa\_claus\_one\_third\_two\_thirds} & Corollary~\ref{cor:thirds} ($(1,1/3)$ at $T=1 \Rightarrow \OPT \ge 2/3$) \\
+\texttt{santa\_claus\_bounded\_spread} & Corollary~\ref{cor:spread}(1) (spread $\kappa \in [1,2) \Rightarrow 1+\kappa$) \\
+\texttt{santa\_claus\_adjacent\_bands} & Corollary~\ref{cor:spread}(2) (adjacent bands $\Rightarrow 2 + \frac{1}{r-1}$) \\
+\texttt{santa\_claus\_no\_fat\_gap\_two} & Section~\ref{sec:main-proofs} (no-fat sorted-slot gap $2$) \\
+\texttt{santa\_claus\_gap\_two\_sharp} & Section~\ref{sec:sharpness} (exact gap $2$ in every band $r \ge 2$) \\
+\texttt{santa\_claus\_disjoint\_multi\_band\_gap\_two} & Proposition~\ref{prop:multiband}(2) (disjoint multi-band cores) \\
+\texttt{santa\_claus\_selector\_lemma} & Proposition~\ref{prop:selector}(1) (selector lemma) \\
+\texttt{santa\_claus\_half\_integral\_gap\_two} & Proposition~\ref{prop:selector}(2)(a) (half-integral gap $2$) \\
+\texttt{santa\_claus\_two\_config\_gap\_two} & Proposition~\ref{prop:selector}(2)(c) ($\le 2$-config gap $2$) \\
+\bottomrule
+\end{tabular}
+\caption{All $13$ exported pure-kernel Lean~4.36.0 theorems in \texttt{SantaClausGap2/MainTheorem.lean} (all $92$ library declarations verified with axioms \texttt{[propext, Classical.choice, Quot.sound]} only and replayed via \texttt{lake env leanchecker --fresh}).}\label{tab:lean}
+\end{table}
+
+\paragraph{Exact-arithmetic verifier (\textnormal{\texttt{verify\_examples.py}}).}
+The accompanying standalone Python~3 script \texttt{verify\_examples.py} ($< 150$ lines, standard library only, zero floating-point arithmetic, using exact integers and \texttt{fractions.Fraction}, and refusing \texttt{-O}) independently checks every finite example in Section~\ref{sec:extensions}: the $d$-cluster family for $d = 2, \dots, 24$ (exact LP feasibility at $T = d$, price-dual infeasibility at $T = d + 1$, allocation attaining $\OPT = \lceil d/2 \rceil$, exact gap $2$ for $d = 2r$, the $d = 3$ $(1,1/3)$ sharpness instance, the $r \ge 3$ core-weakening failure at $d = 2r - 2$, and the $r = 2$ regression); the $7/9$ local obstruction on $(2,1,1,1)$ (all $9$ admissible rows with $1 \le b \le |A|$, primal witness $7/9$, and dual bounds for both branches); the $4$-player $2 \times 2$ instance (exhaustive enumeration over all integral allocations confirming $\OPT = 1$ vs.\ $T^* = 2$); and the $21$-player three-copy Fano instance (incidence structure, LP loads, $\OPT = 2R/3$, and the $14 > 12$ count).
+
+\paragraph{Open problems.}
+Three natural questions remain open: (1) \emph{Unrestricted mixed thin values:} Does $\CLP$ have integrality gap strictly below $3$---or equal to $2$---for all finite restricted instances? Proposition~\ref{prop:obstruction} shows that settling general mixtures requires going beyond the uniform-quota test~\eqref{eq:mixed-cond}. (2) \emph{Constructive algorithms:} Can one turn Theorem~\ref{thm:band} and Corollary~\ref{cor:two-val} into a polynomial- or quasi-polynomial-time $(2+\varepsilon)$-approximation for $(1,\varepsilon)$-restricted or single-band Santa Claus, improving the quasi-polynomial $(3+4\varepsilon)$-approximation of~\cite{ChanTangWu2018}? (3) \emph{Adjacent bands:} Does the true integrality gap remain $2$ on $[1/(r+1), 1/(r-1))$ ($r \ge 3$), improving Corollary~\ref{cor:spread}(2)?
+
+\paragraph{Acknowledgments and AI-assistance disclosure.}
+Large language models assisted during this work with proof exploration, adversarial red-team auditing, Lean~4 formalization, and manuscript editing. Every mathematical claim in this paper is backed by a complete, self-contained proof written for direct human inspection, accompanied by machine-checked Lean~4 proofs of the main theorems and exact rational verification of all finite examples.
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+}
+
+\end{document}

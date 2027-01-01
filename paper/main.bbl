@@ -1,0 +1,155 @@
+\begin{thebibliography}{22}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aharoni and Haxell(2000)]{AharoniHaxell2000}
+Ron Aharoni and Penny~E. Haxell.
+\newblock Hall's theorem for hypergraphs.
+\newblock \emph{Journal of Graph Theory}, 35\penalty0 (2):\penalty0 83--88,
+  2000.
+
+\bibitem[Aharoni et~al.(2005)Aharoni, Berger, and
+  Meshulam]{AharoniBergerMeshulam2005}
+Ron Aharoni, Eli Berger, and Roy Meshulam.
+\newblock Eigenvalues and homology of flag complexes and vector representations
+  of graphs.
+\newblock \emph{Geometric and Functional Analysis}, 15\penalty0 (3):\penalty0
+  555--566, 2005.
+
+\bibitem[Annamalai et~al.(2017)Annamalai, Kalaitzis, and
+  Svensson]{AnnamalaiKalaitzisSvensson2017}
+Chidambaram Annamalai, Christos Kalaitzis, and Ola Svensson.
+\newblock Combinatorial algorithm for restricted max-min fair allocation.
+\newblock \emph{ACM Transactions on Algorithms}, 13\penalty0 (3):\penalty0
+  37:1--37:28, 2017.
+
+\bibitem[Asadpour et~al.(2012)Asadpour, Feige, and
+  Saberi]{AsadpourFeigeSaberi2012}
+Arash Asadpour, Uriel Feige, and Amin Saberi.
+\newblock Santa {C}laus meets hypergraph matchings.
+\newblock \emph{ACM Transactions on Algorithms}, 8\penalty0 (3):\penalty0
+  24:1--24:9, 2012.
+\newblock Preliminary version in APPROX 2008.
+
+\bibitem[Bansal and Sviridenko(2006)]{BansalSviridenko2006}
+Nikhil Bansal and Maxim Sviridenko.
+\newblock The {S}anta {C}laus problem.
+\newblock In \emph{Proceedings of the Thirty-Eighth Annual ACM Symposium on
+  Theory of Computing (STOC 2006)}, pages 31--40. ACM, 2006.
+
+\bibitem[Bez\'{a}kov\'{a} and Dani(2005)]{BezakovaDani2005}
+Ivona Bez\'{a}kov\'{a} and Varsha Dani.
+\newblock Allocating indivisible goods.
+\newblock \emph{ACM SIGecom Exchanges}, 5\penalty0 (3):\penalty0 11--18, 2005.
+
+\bibitem[Boehmer and Huang(2026)]{BoehmerHuang2026}
+Kimon Boehmer and Chien-Chung Huang.
+\newblock Integrality gap of 3.4 for {S}anta {C}laus: A topology-based
+  analysis.
+\newblock \texttt{arXiv:2611.15392} [cs.DS], November 2026.
+
+\bibitem[Chakrabarty et~al.(2009)Chakrabarty, Chuzhoy, and
+  Khanna]{ChakrabartyChuzhoyKhanna2009}
+Deeparnab Chakrabarty, Julia Chuzhoy, and Sanjeev Khanna.
+\newblock On allocating goods to maximize fairness.
+\newblock In \emph{Proceedings of the 50th Annual IEEE Symposium on Foundations
+  of Computer Science (FOCS 2009)}, pages 107--116. IEEE, 2009.
+
+\bibitem[Chan et~al.(2018)Chan, Tang, and Wu]{ChanTangWu2018}
+T.-H.~Hubert Chan, Zhihao~Gavin Tang, and Xiaowei Wu.
+\newblock On $(1,\varepsilon)$-restricted max-min fair allocation problem.
+\newblock \emph{Algorithmica}, 80\penalty0 (7):\penalty0 2181--2200, 2018.
+
+\bibitem[Cheng and Mao(2018)]{ChengMao2018arXiv}
+Siu-Wing Cheng and Yuchen Mao.
+\newblock Integrality gap of the configuration {LP} for the restricted max-min
+  fair allocation.
+\newblock \texttt{arXiv:1807.04152} [cs.DS], 2018.
+
+\bibitem[Cheng and Mao(2019)]{ChengMao2019}
+Siu-Wing Cheng and Yuchen Mao.
+\newblock Restricted max-min allocation: Approximation and integrality gap.
+\newblock In \emph{46th International Colloquium on Automata, Languages, and
+  Programming (ICALP 2019)}, volume 132 of \emph{LIPIcs}, pages 38:1--38:13.
+  Schloss Dagstuhl, 2019.
+
+\bibitem[Correia(2026)]{Correia2026gap}
+Tom\'{a}s Correia.
+\newblock A configuration {LP} integrality gap of $13/4$ for the {S}anta
+  {C}laus problem.
+\newblock Zenodo preprint \url{https://doi.org/10.5281/zenodo.25384559} (v1
+  Dec.~16, v2 Lean~4 verified Dec.~18, 2026), December 2026.
+
+\bibitem[Davies et~al.(2020)Davies, Rothvo{\ss}, and
+  Zhang]{DaviesRothvossZhang2020}
+Sami Davies, Thomas Rothvo{\ss}, and Yihao Zhang.
+\newblock A tale of {S}anta {C}laus, hypergraphs and matroids.
+\newblock In \emph{Proceedings of the Thirty-First Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA 2020)}, pages 2748--2757. SIAM, 2020.
+
+\bibitem[Feige(2008)]{Feige2008}
+Uriel Feige.
+\newblock On allocations that maximize fairness.
+\newblock In \emph{Proceedings of the Nineteenth Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA 2008)}, pages 287--293. SIAM, 2008.
+
+\bibitem[Haeupler et~al.(2011)Haeupler, Saha, and
+  Srinivasan]{HaeuplerSahaSrinivasan2011}
+Bernhard Haeupler, Barna Saha, and Aravind Srinivasan.
+\newblock New constructive aspects of the {L}ov\'{a}sz local lemma.
+\newblock \emph{Journal of the ACM}, 58\penalty0 (6):\penalty0 28:1--28:28,
+  2011.
+
+\bibitem[Haxell and Szab\'{o}(2025)]{HaxellSzabo2025}
+Penny Haxell and Tibor Szab\'{o}.
+\newblock Improved integrality gap in max-min allocation, or, topology at the
+  {N}orth {P}ole.
+\newblock \emph{Combinatorica}, 45\penalty0 (2):\penalty0 22, 2025.
+\newblock Preliminary version in SODA 2023; \texttt{arXiv:2202.01143}.
+
+\bibitem[Haxell(1995)]{Haxell1995}
+Penny~E. Haxell.
+\newblock A condition for matchability in hypergraphs.
+\newblock \emph{Graphs and Combinatorics}, 11\penalty0 (3):\penalty0 245--248,
+  1995.
+
+\bibitem[Jansen and Rohwedder(2020)]{JansenRohwedder2020}
+Klaus Jansen and Lars Rohwedder.
+\newblock A note on the integrality gap of the configuration {LP} for
+  restricted {S}anta {C}laus.
+\newblock \emph{Information Processing Letters}, 164:\penalty0 106025, 2020.
+\newblock Preprint 2018.
+
+\bibitem[Meshulam(2003)]{Meshulam2003}
+Roy Meshulam.
+\newblock Domination numbers and homology.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 102\penalty0
+  (2):\penalty0 321--330, 2003.
+
+\bibitem[Pol\'{a}\v{c}ek and Svensson(2015)]{PolacekSvensson2015}
+Luk\'{a}\v{s} Pol\'{a}\v{c}ek and Ola Svensson.
+\newblock Quasi-polynomial local search for restricted max-min fair allocation.
+\newblock \emph{ACM Transactions on Algorithms}, 12\penalty0 (2):\penalty0
+  13:1--13:13, 2015.
+
+\bibitem[Qian(2026)]{Qian2026gap3124}
+Jing Qian.
+\newblock A formally verified configuration-{LP} integrality gap below $3.125$
+  for restricted max-min fair allocation.
+\newblock Hexagon preprint \texttt{hexagon:2612.12592}
+  (\url{https://hexagonmath.org/2612.12592}) and Zenodo
+  \url{https://doi.org/10.5281/zenodo.25834681}, December 2026.
+
+\bibitem[Qian(2027)]{Qian2027gap3}
+Jing Qian.
+\newblock An exact configuration-{LP} integrality gap of three for restricted
+  max-min fair allocation, with sharp topological and local-receipt
+  obstructions.
+\newblock Hexagon preprint \texttt{hexagon:2612.13437}
+  (\url{https://hexagonmath.org/2612.13437}) and Zenodo
+  \url{https://doi.org/10.5281/zenodo.25840463}, January 2027.
+
+\end{thebibliography}
