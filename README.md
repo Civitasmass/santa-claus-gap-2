@@ -1,5 +1,8 @@
 # The Exact Configuration-LP Integrality Gap of Two for $(1,\varepsilon)$- and Single-Band Restricted Max-Min Fair Allocation
 
+[![Hexagon](https://img.shields.io/badge/Hexagon-2701.00489v1-2563eb)](https://hexagonmath.org/2701.00489)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25865106.svg)](https://doi.org/10.5281/zenodo.25865106)
+
 Preprint, pure-kernel Lean 4.36.0 + Mathlib formalization, and standalone exact-arithmetic verifier by Jing Qian (`ORCID: 0009-0009-2961-3648`).
 
 ## Headline Results
